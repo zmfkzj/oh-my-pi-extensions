@@ -1,2 +1,3 @@
-이 저장소(/home/arthur/Code/oh-my-pi-extensions)가 개발 원본이다. 수정은 여기 각 submodule 디렉터리(예: orche/)에서 한다. ~/.pi/agent/git/github.com/zmfkzj/oh-my-pi-extensions/ 는 Pi 설치본(update 때 원격 기준으로 되돌아감)이므로 수정하지 않는다. 설치본 반영은 submodule·umbrella commit/push 후 `pi update --extensions`로 한다(commit/push는 작업에 주어진 git 권한을 따른다).
-submodule 업데이트/commit/push 이후 자동으로 umbrella package도 업데이트/commit/push 수행.
+개발 원본은 `/home/arthur/Code/oh-my-pi-extensions/`이다. 서브모듈 경로는 `.gitmodules`를 따른다. `~/.pi/agent/git/github.com/zmfkzj/oh-my-pi-extensions/`는 읽기 전용 설치본이다.
+
+서브모듈 변경은 개발 원본에서 검사 후 커밋·푸시하고, 이어서 상위 저장소에서 해당 포인터를 갱신해 커밋·푸시한다. 원격 반영 후 `pi update --extensions`로 설치본을 갱신한다. 이 순서는 작업에 주어진 Git 권한을 넓히지 않는다.

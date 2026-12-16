@@ -13,9 +13,9 @@ test("root pi.skills registers pi-gui and session-bus skills and not the upstrea
   assert.ok(!JSON.stringify(manifest.pi).includes("opencode-computer-use-mcp"));
 });
 
-test("Pi discovers the pi-gui and session-bus skills from the manifest paths", { timeout: 60_000 }, async t => {
+test("the umbrella exposes domain and tool references, not general workflows, by default", { timeout: 60_000 }, async t => {
   const h = await startPiSession(findPi(), {
-    resourceOptions: { noSkills: false, additionalSkillPaths: manifest.pi.skills.filter(path => path.includes("pi-gui") || path.includes("session-bus")).map(path => join(root, path)) },
+    resourceOptions: { noSkills: false, additionalSkillPaths: manifest.pi.skills.map(path => join(root, path)) },
   });
   t.after(() => h.dispose());
   const { skills, diagnostics } = h.loader.getSkills();
@@ -23,4 +23,11 @@ test("Pi discovers the pi-gui and session-bus skills from the manifest paths", {
   assert.match(byName.get("pi-gui")?.description ?? "", /앱 실행·스크린샷.*orche_task gui:true/s, JSON.stringify(diagnostics));
   assert.match(byName.get("session-bus")?.description ?? "", /다른 세션에 알려줘.*session-bus 메시지에 답장/s, JSON.stringify(diagnostics));
   assert.ok(!byName.has("computer-use-mcp"), "the upstream skill is not registered");
+  for (const name of ["wb-coding", "wb-analysis", "wb-requirements"]) {
+    assert.equal(byName.get(name)?.disableModelInvocation, true, `${name} remains available explicitly`);
+  }
+  h.respond(ai => [ai.fauxAssistantMessage("ok")]);
+  await h.session.prompt("Review this implementation");
+  const names = [...h.requests[0].systemPrompt.matchAll(/<name>([^<]+)<\/name>/g)].map(match => match[1]);
+  assert.deepEqual(names.sort(), ["browser", "pi-gui", "session-bus", "wb-devtools", "wb-game", "wb-manufacturing", "wb-promo", "wb-research", "wb-vision"]);
 });
