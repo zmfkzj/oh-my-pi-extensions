@@ -56,6 +56,12 @@ pi install git:github.com/zmfkzj/pi-cliproxyapi-bundle
 pi install npm:pi-cliproxyapi-provider   # the provider alone; pi-cliproxyapi-bundle then loads nothing
 ```
 
+## Default prompt compatibility
+
+The umbrella loads `extensions/prompt-compat/index.js` for **every provider and model**, including Orche workers, sub-workers and plan advisors. On each request it rewords two parts of Pi's default system prompt: `running inside pi, a coding agent harness` becomes `running inside a coding agent harness`, and the codemode example `such as classifiers and image models` becomes `such as classifiers`. These phrases caused HTTP 429 responses on some Antigravity routes. The hook changes neither tool availability nor stored session messages. It does not search user messages, project instructions or custom prompt text.
+
+No `workerExtensions` setting is needed. If migrating from `neon-system-compat.ts`, remove its personal package and worker entries and move the old file out of Pi's auto-discovered extensions directory. To opt out, disable the umbrella's `extensions/prompt-compat/index.js` in `pi config` and reload.
+
 ## Dependency check and install
 
 Every bundled package except pi-tmp (nothing to install or check) has two subcommands on its own command, and the umbrella runs them for all packages at once:

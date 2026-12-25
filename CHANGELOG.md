@@ -4,6 +4,8 @@
 
 ### Added
 
+- Default system prompt compatibility for all models and providers, including isolated Orche workers. The umbrella rewords Pi's preamble and codemode example on outgoing requests only, replacing the need for a personal model-specific extension.
+
 - pi-eval-loop (`pi-eval-loop/`) is now the bundled submodule `zmfkzj/pi-eval-loop` (branch `main`) instead of an umbrella-tracked directory. Its history continues the umbrella commits with identical trees (`Imported-From:` trailers), and the manifest entry and `eval:*` scripts are unchanged. The pinned commit must be pushed before fresh clones or `pi install` can initialize it.
 
 - Added pi-tmp (`pi-tmp/`, bundled submodule `zmfkzj/pi-tmp`) as the manifest's first extension: it sets Pi's `TMPDIR` to a private on-disk directory, `/var/tmp/pi-${USER}` (a missing, empty or non-plain `USER` such as `..` falls back to the OS account name, refused when neither is usable; 0700, refuses symlinks and foreign directories; `PI_TMP_DIR` overrides), instead of a RAM-backed `/tmp` whose per-user tmpfs quota made Pi crash with `EDQUOT` on bash output writes. Extensions loaded after it see the directory at module evaluation, so orche scratch and the CLIProxyAPI provider's patched-module cache move too. Not part of `/oh-my-pi` (no dependencies or command). The root harness keeps it inside each test session's scratch (`PI_TMP_DIR`, `TMPDIR` restored); `scripts/pi-tmp.test.mjs` checks the manifest order and, through Pi's loader, that a later extension sees the directory at import and in child processes, and runs the submodule's unit tests.

@@ -21,6 +21,7 @@
     "extensions": [
       "./pi-tmp/index.js",
       "./orche/src/extension/index.ts",
+      "./extensions/prompt-compat/index.js",
       "./browser/src/extension/index.ts",
       "./extensions/computer-use/index.js",
       "./pi-gui/src/index.ts",
