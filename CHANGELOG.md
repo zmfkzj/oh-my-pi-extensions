@@ -4,7 +4,7 @@
 
 ### Added
 
-- Physical-desktop high-risk prompts now offer session approval for repeated calls. Recording takes can use sibling output folders with the same options. Pi runs batches containing these actions sequentially so later steps wait for approval.
+- Physical-desktop tools no longer show Pi confirmation dialogs for app launches or high-risk actions, including screen recording. Batches containing these calls run sequentially. OS permissions, recording path checks and headless restrictions are unchanged.
 
 - Default system prompt compatibility for all models and providers, including isolated Orche workers. The umbrella rewords Pi's preamble and codemode example on outgoing requests only, replacing the need for a personal model-specific extension.
 
