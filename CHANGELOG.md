@@ -4,6 +4,8 @@
 
 ### Added
 
+- Physical-desktop high-risk prompts now offer session approval for repeated calls. Recording takes can use sibling output folders with the same options. Pi runs batches containing these actions sequentially so later steps wait for approval.
+
 - Default system prompt compatibility for all models and providers, including isolated Orche workers. The umbrella rewords Pi's preamble and codemode example on outgoing requests only, replacing the need for a personal model-specific extension.
 
 - pi-eval-loop (`pi-eval-loop/`) is now the bundled submodule `zmfkzj/pi-eval-loop` (branch `main`) instead of an umbrella-tracked directory. Its history continues the umbrella commits with identical trees (`Imported-From:` trailers), and the manifest entry and `eval:*` scripts are unchanged. The pinned commit must be pushed before fresh clones or `pi install` can initialize it.

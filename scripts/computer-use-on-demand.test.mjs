@@ -171,6 +171,77 @@ test("Pi session: only the loader is declared; core, groups and calls work after
   assert.deepEqual(h.session.getActiveToolNames().filter(name => name.startsWith("computer_use_")).sort(), loadedBefore);
 });
 
+function answerApprovals(h, answers) {
+  const prompts = [];
+  const runner = h.session.extensionRunner;
+  runner.setUIContext({
+    ...runner.getUIContext(),
+    async select(title, choices, options) {
+      prompts.push({ title, choices, kind: options?.blockedKind });
+      return choices[answers.shift()]; // undefined simulates Escape
+    },
+  }, "tui");
+  return prompts;
+}
+
+const allowed = /Failed to connect to cua-driver/; // reached the deliberately missing driver
+const denied = /requires interactive user confirmation/;
+
+test("Pi session: recording approval covers sibling takes, not new options, other parents or reload", { timeout: 120_000 }, async t => {
+  const record = (ai, output_dir, record_video = true) => call(ai, "computer_use_start_recording", { output_dir, record_video });
+  const h = await startPiSession(found, {
+    extensionPaths: entry, platform: "darwin", settings: { "pi-computer-use": { ...MISSING_DRIVER, confirmDangerousActions: false } },
+    steps: ai => [
+      call(ai, LOADER, { group: "recording" }),
+      ai.fauxAssistantMessage([5, 6].map(take => ai.fauxToolCall("computer_use_start_recording", {
+        output_dir: `clips/rec-slack${take}`, record_video: true,
+      })), { stopReason: "toolUse" }),
+      record(ai, "clips/rec-slack7", false),
+      record(ai, "other/rec-slack8"), record(ai, "../outside"), ai.fauxAssistantMessage("done"),
+    ],
+  });
+  t.after(() => h.dispose());
+  const prompts = answerApprovals(h, [1, 2, undefined]);
+  await h.session.prompt("record several takes");
+  const out = results(h.session).slice(1);
+  assert.equal(out.length, 5);
+  [allowed, allowed, denied, denied, denied].forEach((pattern, i) => assert.match(out[i].text, pattern));
+  assert.equal(prompts.length, 3, "out-of-project path is denied upstream without asking");
+  assert.match(prompts[0].title, /Allow start_recording .*clips\/rec-slack5/);
+  assert.match(prompts[0].choices[1], /Allow for this session .*same parent folder/);
+  assert.equal(prompts[0].kind, "permission");
+  h.session.extensionRunner.setUIContext(undefined);
+  h.respond(ai => [record(ai, "clips/rec-slack8"), ai.fauxAssistantMessage("done")]);
+  await h.session.prompt("try without UI");
+  assert.match(results(h.session).at(-1).text, denied, "a session grant cannot authorize headless recording");
+
+  await h.withPlatform(() => h.session.reload());
+  const afterReload = answerApprovals(h, [2]);
+  h.respond(ai => [record(ai, "clips/rec-slack9"), ai.fauxAssistantMessage("done")]);
+  await h.session.prompt("one more take");
+  assert.equal(afterReload.length, 1);
+  assert.match(results(h.session).at(-1).text, denied);
+});
+
+test("Pi session: only an explicit session choice is remembered, per action and arguments", { timeout: 120_000 }, async t => {
+  const write = (ai, text) => call(ai, "computer_use_clipboard_write", { text });
+  const h = await startPiSession(found, {
+    extensionPaths: entry, platform: "darwin", settings: { "pi-computer-use": { ...MISSING_DRIVER, toolProfile: "full" } },
+    steps: ai => [
+      write(ai, "A"), write(ai, "A"), write(ai, "A"), write(ai, "A"), write(ai, "A"), write(ai, "B"),
+      call(ai, "computer_use_clipboard_read", {}), ai.fauxAssistantMessage("done"),
+    ],
+  });
+  t.after(() => h.dispose());
+  const prompts = answerApprovals(h, [undefined, 2, 0, 1, 2, 2]);
+  await h.session.prompt("repeat clipboard operations");
+  const out = results(h.session);
+  assert.equal(out.length, 7);
+  [denied, denied, allowed, allowed, allowed, denied, denied].forEach((pattern, i) => assert.match(out[i].text, pattern));
+  assert.equal(prompts.length, 6);
+  assert.deepEqual(prompts[0].choices, ["Allow once", "Allow for this session (same arguments)", "Deny"]);
+});
+
 test("Pi session: /computer-use-tools core loads the core set; completions offer core", { timeout: 120_000 }, async (t) => {
   const h = await startPiSession(found, { extensionPaths: entry, platform: "darwin", settings: { "pi-computer-use": MISSING_DRIVER } });
   t.after(() => h.dispose());

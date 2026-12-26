@@ -2,11 +2,13 @@
 //
 // Upstream registers every driver tool and activates its core set (14 tools, the largest declarations of a main
 // session) at session start; its other groups are already inactive until `computer_use_tools` loads them. This wrapper
-// runs upstream's extension unchanged through a proxy of Pi's ExtensionAPI that only changes how its tools start:
+// runs upstream's extension through a proxy of Pi's ExtensionAPI:
 // driver tools are registered with Pi's `defaultActive: false` (still `direct`: declared and callable only once active,
-// as upstream's inactive groups), and `computer_use_tools` gains a "core" group that loads the core set. Execution,
-// approvals, driver lifecycle and the other groups stay upstream's. `toolProfile: "full"` or `loadOnDemand: false` in
+// as upstream's inactive groups), and `computer_use_tools` gains a "core" group that loads the core set. The high-risk
+// dialog offers optional session approval in all profiles. `toolProfile: "full"` or `loadOnDemand: false` in
 // the "pi-computer-use" settings section restores upstream's start-up behaviour.
+
+import { sessionApprovals } from "./approvals.js";
 
 export const PREFIX = "computer_use_";
 export const LOADER = `${PREFIX}tools`;
@@ -35,6 +37,7 @@ export function createComputerUseOnDemand({ upstream, coreTools, groups, loadCon
   const coreSummary = "apps, window state, click, type, keys, scroll";
 
   return function computerUseOnDemand(pi) {
+    const withApprovals = sessionApprovals(pi, PREFIX);
     let onDemand = true;
     let upstreamLoader;
     let registeredLoader; // "on-demand" | "upstream"
@@ -110,7 +113,7 @@ export function createComputerUseOnDemand({ upstream, coreTools, groups, loadCon
       if (def?.name === CONNECT) return pi.registerTool(onDemand ? connectTool(def) : def);
       const optional = onDemand && typeof def?.name === "string" && def.name.startsWith(PREFIX)
         && (def.exposure ?? "direct") === "direct" && def.defaultActive === undefined;
-      return pi.registerTool(optional ? { ...def, defaultActive: false } : def);
+      return pi.registerTool(withApprovals(optional ? { ...def, defaultActive: false } : def));
     };
     // Upstream deactivates only to apply its core profile at session start; with on-demand loading nothing it
     // registers starts active, so a tool loaded earlier in the session (before /reload or a driver reconnect) stays.
