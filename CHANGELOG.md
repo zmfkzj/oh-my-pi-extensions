@@ -4,6 +4,8 @@
 
 ### Added
 
+- Filter weak `tool_search` matches and budget new declarations before loading them. Search a single exact full name to load an oversized tool. Includes an opt-in [Responses cache probe](docs/tool-search.md).
+
 - Pi 1.12.0 support (including 1.11.0). All eight TypeScript submodules pin Pi development packages and locks to 1.12.0, including pi-commit's `bun.lock`. The root harness, compatibility and install gates, and Workbench host checks target the same version; runtime dependencies and `*` peers are unchanged. Orche's anchored tools now preserve a leading `@`, and `find` tries alternate spellings only for missing entries. Images keeps `@` in output names and prefers literal references and pastes over the legacy `@path` shorthand. See [compatibility and validation](docs/pi-1.12.0.md).
 
 - Physical-desktop tools no longer show Pi confirmation dialogs for app launches or high-risk actions, including screen recording. Batches containing these calls run sequentially. OS permissions, recording path checks and headless restrictions are unchanged.

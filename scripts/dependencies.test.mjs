@@ -41,7 +41,7 @@ const report = (...items) => ({ items });
 test("the package table matches the manifest except umbrella helpers, pi-tmp and pi-eval-loop", () => {
   const manifest = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
   // pi-eval-loop has no npm dependencies; its host prerequisites (bwrap, Pi, provider, credentials) are `/eval-loop doctor`.
-  const aside = ["./extensions/prompt-compat/index.js", "./extensions/dependencies/index.js", "./pi-tmp/index.js", "./pi-eval-loop/extension/index.js"];
+  const aside = ["./extensions/prompt-compat/index.js", "./extensions/tool-search/index.js", "./extensions/dependencies/index.js", "./pi-tmp/index.js", "./pi-eval-loop/extension/index.js"];
   assert.deepEqual(PACKAGES.map(pkg => pkg.entry), manifest.pi.extensions.filter(path => !aside.includes(path)));
   for (const entry of aside) assert.ok(manifest.pi.extensions.includes(entry), entry);
   assert.equal(new Set(PACKAGES.map(pkg => pkg.id)).size, 11);

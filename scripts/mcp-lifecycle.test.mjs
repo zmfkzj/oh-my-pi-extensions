@@ -76,7 +76,7 @@ test("browser/physical-desktop/codegraph with real MCP: deferred restored tool s
   cleanup(t, () => log);
   const h = await startPiSession(found, {
     persistent: true, platform: "darwin",
-    extensionPaths: manifestExtensions(path => path.startsWith("./browser/") || path.includes("computer-use") || path.startsWith("./codegraph/")),
+    extensionPaths: manifestExtensions(path => path.startsWith("./browser/") || path.includes("computer-use") || path.startsWith("./codegraph/") || path.includes("/tool-search/")),
     settings: { "pi-computer-use": { mode: "path", binaryPath: "/nonexistent/cua-driver" } },
     setup({ cwd, agentDir }) {
       log = join(cwd, "connections.jsonl");

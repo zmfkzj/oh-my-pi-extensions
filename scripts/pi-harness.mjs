@@ -136,7 +136,10 @@ export async function startPiSession(found, {
     respond(steps);
     const modelRuntime = await pi.ModelRuntime.create({ credentials: new ai.InMemoryCredentialStore(), modelsPath: null, refreshOnCreate: false });
     modelRuntime.registerNativeProvider(faux.provider);
-    const builtins = nativeExtensions ? [pi.createToolSearchExtension(), pi.createMcpExtension()] : [];
+    const builtins = nativeExtensions ? [
+      { name: "tool-search", factory: pi.createToolSearchExtension(), replaceable: true },
+      pi.createMcpExtension(),
+    ] : [];
     const realPlatform = Object.getOwnPropertyDescriptor(process, "platform");
     const withPlatform = async run => {
       if (platform) Object.defineProperty(process, "platform", { ...realPlatform, value: platform });

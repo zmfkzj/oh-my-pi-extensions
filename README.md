@@ -62,6 +62,12 @@ The umbrella loads `extensions/prompt-compat/index.js` for **every provider and 
 
 No `workerExtensions` setting is needed. If migrating from `neon-system-compat.ts`, remove its personal package and worker entries and move the old file out of Pi's auto-discovered extensions directory. To opt out, disable the umbrella's `extensions/prompt-compat/index.js` in `pi config` and reload.
 
+## Budgeted tool search
+
+The umbrella's `extensions/tool-search/index.js` replaces Pi's `tool_search` when installed. Activation stays opt-in through MCP, Browser or the usual Pi tool settings. Pi still checks exposure and schema compatibility and ranks candidates with BM25. The extension filters weak matches **before** activation and applies a shared **4,096 estimated token budget per search** to the new declarations. An exact full name can load that one tool even if oversized. Previously loaded tools are not removed. Disable this extension in `pi config` and reload to return to the built-in search.
+
+See [selection rules and cache experiment](docs/tool-search.md) for examples, limits and the measured cost of appending `additional_tools`.
+
 ## Dependency check and install
 
 Every bundled package except pi-tmp (nothing to install or check) has two subcommands on its own command, and the umbrella runs them for all packages at once:
