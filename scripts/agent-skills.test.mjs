@@ -29,5 +29,5 @@ test("the umbrella exposes domain and tool references, not general workflows, by
   h.respond(ai => [ai.fauxAssistantMessage("ok")]);
   await h.session.prompt("Review this implementation");
   const names = [...h.requests[0].systemPrompt.matchAll(/<name>([^<]+)<\/name>/g)].map(match => match[1]);
-  assert.deepEqual(names.sort(), ["browser", "pi-gui", "session-bus", "wb-devtools", "wb-game", "wb-manufacturing", "wb-promo", "wb-research", "wb-vision"]);
+  assert.deepEqual(names.sort(), ["browser", "pi-gui", "session-bus", "wb-devtools", "wb-game", "wb-manufacturing", "wb-promo", "wb-research", "wb-video", "wb-vision"]);
 });
